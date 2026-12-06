@@ -8,7 +8,8 @@ def execute_remediation(category, approved=False):
         "Network": "Initiate network diagnostic workflow",
         "Endpoint": "Initiate endpoint compliance remediation",
         "SaaS Applications": "Initiate application access review",
-        "Employee Lifecycle": "Initiate employee lifecycle workflow"
+       "Employee Lifecycle": "Initiate employee lifecycle workflow",
+	"Office Technology": "Initiate office AV diagnostic workflow"
     }
 
     if category not in actions:

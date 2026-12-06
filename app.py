@@ -9,6 +9,7 @@ from database import (
 from employee_portal import render_employee_portal
 from helpdesk import render_helpdesk
 from saas_dashboard import render_saas_dashboard
+from lifecycle_dashboard import render_lifecycle_dashboard
 
 
 st.set_page_config(
@@ -27,11 +28,12 @@ st.sidebar.divider()
 page = st.sidebar.radio(
     "Navigation",
     [
-        "Operations Overview",
-    	"Employee Portal",
-    	"IT Helpdesk",
-    	"SaaS Administration",
-    	"Audit Logs"
+         "Operations Overview",
+   	 "Employee Portal",
+   	 "IT Helpdesk",
+   	 "SaaS Administration",
+   	 "Employee Lifecycle",
+  	  "Audit Logs"
     ]
 )
 
@@ -141,6 +143,10 @@ elif page == "IT Helpdesk":
 elif page == "SaaS Administration":
 
     render_saas_dashboard()
+
+elif page == "Employee Lifecycle":
+
+    render_lifecycle_dashboard()
 
 
 elif page == "Audit Logs":
