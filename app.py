@@ -8,6 +8,7 @@ from database import (
 
 from employee_portal import render_employee_portal
 from helpdesk import render_helpdesk
+from saas_dashboard import render_saas_dashboard
 
 
 st.set_page_config(
@@ -27,9 +28,10 @@ page = st.sidebar.radio(
     "Navigation",
     [
         "Operations Overview",
-        "Employee Portal",
-        "IT Helpdesk",
-        "Audit Logs"
+    	"Employee Portal",
+    	"IT Helpdesk",
+    	"SaaS Administration",
+    	"Audit Logs"
     ]
 )
 
@@ -135,6 +137,10 @@ elif page == "Employee Portal":
 elif page == "IT Helpdesk":
 
     render_helpdesk()
+
+elif page == "SaaS Administration":
+
+    render_saas_dashboard()
 
 
 elif page == "Audit Logs":
