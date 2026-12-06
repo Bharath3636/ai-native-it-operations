@@ -1,257 +1,471 @@
 # Intelligent IT Operations
 
+![Version](https://img.shields.io/badge/Version-2.0.0-blue)
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
 ![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-red)
-![Tests](https://img.shields.io/badge/Tests-9%20Passed-brightgreen)
+![Database](https://img.shields.io/badge/Database-SQLite-blue)
+![Tests](https://img.shields.io/badge/Tests-27%20Passed-brightgreen)
 ![CI](https://github.com/Bharath3636/ai-native-it-operations/actions/workflows/ci.yml/badge.svg)
 
-A Python-based IT operations automation prototype that brings incident triage, troubleshooting recommendations, controlled remediation, and operational visibility into a single interface.
+An IT service delivery and workflow automation prototype designed
+to demonstrate how growing technology companies can improve
+internal IT operations through structured request intake,
+automated triage, employee lifecycle management, controlled
+remediation, and operational visibility.
 
 ## Why I Built This
 
-Having worked in enterprise IT support, I have seen how much time engineers spend investigating recurring authentication, endpoint, network, and application issues.
+Working in enterprise IT support has shown me that many
+operational challenges are not caused by technical complexity,
+but by repetitive manual processes, fragmented workflows,
+and inconsistent execution.
 
-Many of these incidents follow predictable troubleshooting patterns. However, the processes are often manual, inconsistent, or dependent on individual engineers.
+I wanted to explore how an internal IT function could scale
+without increasing operational overhead at the same rate.
 
-I wanted to explore a simple question:
+This project treats internal IT as an engineering discipline,
+where recurring support activities become opportunities
+for reusable automation, measurable service delivery,
+and better employee experiences.
 
-**How much of the initial IT support workflow can be automated without removing human judgment from important operational decisions?**
+Version 2.0 extends the original incident triage prototype
+into an integrated IT service management platform.
 
-This project is my first step toward answering that question.
+## Key Capabilities
 
-I was also inspired by Cognition's approach to treating internal IT as an engineering function, where recurring operational problems become opportunities to build reusable tools and automation.
-
-## What the Application Does
-
-An employee describes an IT issue through a web interface. The application categorizes the incident, assigns a predefined priority, and recommends an appropriate troubleshooting workflow.
-
-Before any simulated remediation can proceed, explicit human approval is required.
-
-Every remediation attempt is recorded in the session audit log, providing visibility into approved, blocked, and escalated actions.
-
-## Key Features
-
-- Automated incident classification across five IT domains
-- Rule-based incident priority assignment
-- Standardized troubleshooting recommendations
-- Human-in-the-loop remediation approval
-- Default-deny remediation behavior
-- Interactive operational dashboard
-- Timestamped session audit logs
-- Automated Python unit tests
+- Employee self-service request portal
+- Automated rule-based incident classification
+- Priority assignment and troubleshooting recommendations
+- Persistent ITSM ticket queue
+- Engineer assignment and ticket status management
+- SLA monitoring and breach escalation
+- Approval-controlled simulated remediation
+- Centralized SaaS account administration
+- Department-based employee onboarding
+- Comprehensive simulated account offboarding
+- Duplicate provisioning prevention
+- Persistent operational audit logs
+- Interactive operational dashboards
+- 27 automated tests
 - GitHub Actions continuous integration
 
-## Architecture
+## Application Architecture
 
 ```mermaid
 flowchart TD
-    A[Employee Support Ticket] --> B[Incident Classification]
-    B --> C[Troubleshooting Recommendation]
-    C --> D{Human Approval}
-    D -->|Approved| E[Simulated Remediation]
-    D -->|Not Approved| F[Block Remediation]
-    E --> G[Audit Logs]
-    F --> G
-    G --> H[Operational Dashboard]
+    A[Employee Self-Service Portal] --> B[Classification Engine]
+    B --> C[Priority and Recommendation]
+    C --> D[(SQLite Database)]
+    D --> E[IT Helpdesk Queue]
+
+    E --> F[SLA Monitoring]
+    F --> G[Overdue Ticket Escalation]
+    E --> H[Engineer Assignment]
+    E --> I{Human Approval}
+
+    I -->|Approved| J[Simulated Remediation]
+    I -->|Not Approved| K[Blocked Action]
+
+    L[Employee Lifecycle Dashboard] --> M[Department Access Policies]
+    M --> N[SaaS Automation Engine]
+
+    O[SaaS Administration Dashboard] --> N
+
+    N --> P{Approval Required}
+    P -->|Approved| Q[Simulated Account Changes]
+    P -->|Not Approved| R[Blocked Provisioning]
+
+    J --> S[Persistent Audit Logs]
+    K --> S
+    G --> S
+    Q --> S
+    R --> S
+
+    S --> D
+    Q --> D
+    D --> T[Operations Dashboard]
 ```
 
-The application separates classification, remediation, and the user interface into individual Python modules so that each component can be maintained and tested independently.
+The application separates presentation, business logic,
+data persistence, automation, and testing into reusable
+Python modules.
+
+## Application Modules
+
+| Module | Responsibility |
+|---|---|
+| Operations Overview | Centralized operational visibility |
+| Employee Portal | Employee request submission |
+| IT Helpdesk | Ticket assignment, filtering, status management and remediation |
+| SaaS Administration | Simulated application provisioning and deprovisioning |
+| Employee Lifecycle | Department-based onboarding and offboarding |
+| Audit Logs | Persistent ticket activity history |
+
+## Incident Classification
+
+The classification engine supports six operational domains.
+
+| Category | Example |
+|---|---|
+| Identity & Access | Locked Okta account or MFA issue |
+| Network | Wi-Fi, VPN or DNS failure |
+| Endpoint | Laptop or device compliance issue |
+| SaaS Applications | Google Workspace, Slack or software access |
+| Employee Lifecycle | New hire onboarding or employee departure |
+| Office Technology | Conference room AV or microphone failure |
+
+Unknown requests are marked for manual investigation.
+
+Classification currently uses deterministic keyword-based
+rules rather than a trained AI model.
+
+## SLA Management
+
+| Priority | Demonstration Resolution Target |
+|---|---|
+| Critical | 1 hour |
+| High | 4 hours |
+| Medium | 8 hours |
+| Low | 24 hours |
+| Needs Review | 4 hours |
+
+The SLA engine identifies requests as:
+
+- Within SLA
+- At Risk
+- Breached
+- Resolved
+- Resolved Late
+
+Overdue active tickets can be automatically escalated
+when the helpdesk dashboard runs.
+
+Repeated escalation of tickets already in the Escalated
+state is prevented.
+
+SLA policies are configurable demonstration assumptions,
+not actual employer service commitments.
+
+## SaaS Administration
+
+The prototype simulates account provisioning and
+deprovisioning across five enterprise applications:
+
+- Google Workspace
+- Slack
+- Zoom
+- Notion
+- Okta
+
+Administrative workflows require explicit approval.
+
+The system maintains persistent account records and
+prevents duplicate provisioning of active accounts.
+
+Supported workflow outcomes include:
+
+| Status | Meaning |
+|---|---|
+| Simulated Success | Account state updated |
+| Blocked | Required approval was not provided |
+| Skipped | Account already active or no active account exists |
+| Failed | Invalid request or unsupported operation |
+
+No live SaaS APIs are connected.
+
+## Employee Lifecycle Automation
+
+The lifecycle engine demonstrates centralized employee
+onboarding and offboarding.
+
+### Onboarding
+
+- Select an employee identifier
+- Select the employee's department
+- Determine required applications
+- Require explicit approval
+- Execute simulated provisioning
+- Record workflow results
+- Display manual hardware and security checklist
+
+### Department Access Policies
+
+| Department | Applications |
+|---|---|
+| Engineering | Google Workspace, Slack, Notion, Okta |
+| Sales | Google Workspace, Slack, Zoom, Okta |
+| People & Operations | All five supported applications |
+| IT | All five supported applications |
+
+These policies are fictional examples.
+
+### Offboarding
+
+The offboarding workflow reviews all supported applications,
+not only those assigned by the employee's department.
+
+This demonstrates the importance of checking for access
+outside the original onboarding policy.
+
+Hardware recovery, session revocation, and resource ownership
+review are presented as manual follow-up checklist items.
+
+## Security and Human Oversight
+
+The prototype incorporates several operational controls:
+
+- Explicit approval before simulated administrative actions
+- Default-deny behavior for supported remediation actions
+- Duplicate account provisioning prevention
+- Input and operation validation
+- Parameterized SQL queries
+- Persistent timestamped audit records
+- Isolated databases for automated testing
+- Local database files excluded from version control
+- Read-only GitHub Actions repository permissions
+
+These controls demonstrate secure workflow design concepts.
+
+They do not replace authenticated authorization,
+production access governance, or tamper-resistant audit systems.
+
+## Persistent Data Storage
+
+SQLite is used to maintain operational records across
+application restarts.
+
+The database contains the following application tables:
+
+| Table | Purpose |
+|---|---|
+| tickets | Employee requests and SLA information |
+| audit_logs | Ticket activity and remediation history |
+| saas_accounts | Simulated employee application accounts |
+| provisioning_logs | Provisioning and deprovisioning events |
+| lifecycle_logs | Employee lifecycle workflow history |
+
+The local database is generated automatically by the application
+and is excluded from GitHub.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Python 3.13 | Classification and remediation logic |
+| Python 3.13 | Application and automation logic |
 | Streamlit | Interactive web interface |
-| Pytest | Automated unit testing |
-| Git | Source control |
+| SQLite | Persistent operational data |
+| Pytest | Automated testing |
+| Git | Version control |
 | GitHub Actions | Continuous integration |
-| YAML | Workflow configuration |
-
-## Supported Incident Categories
-
-| Category | Example Incident | Recommended Action |
-|---|---|---|
-| Identity and Access | Locked Okta account or MFA failure | Verify account and authentication settings |
-| Network | VPN, DNS, or Wi-Fi failure | Investigate connectivity and DNS configuration |
-| Endpoint | Device compliance or patching issue | Review device health and compliance |
-| SaaS Applications | Microsoft 365 or Slack access issue | Verify licensing and application access |
-| Employee Lifecycle | Onboarding or offboarding request | Review provisioning and access permissions |
-
-Incidents that cannot be classified are escalated for manual investigation rather than forcing an automated recommendation.
-
-## Security and Human Oversight
-
-One of my main priorities was ensuring that automation does not automatically translate into unrestricted access or execution.
-
-The prototype includes the following controls:
-
-- Remediation is denied by default.
-- Explicit approval is required before simulated execution.
-- Only predefined remediation categories are supported.
-- Unknown incidents are escalated for manual review.
-- Remediation attempts are recorded with timestamps.
-- The CI workflow uses read-only repository permissions.
-
-These controls demonstrate the importance of human oversight when introducing automation into enterprise IT operations.
-
-They are prototype controls, not a replacement for production authentication, authorization, or access governance.
-
-## Example Workflow
-
-Consider an employee who submits the following incident:
-
-"My Okta account is locked and I cannot access Microsoft 365."
-
-The application produces:
-
-| Field | Result |
-|---|---|
-| Category | Identity and Access |
-| Priority | High |
-| Recommendation | Verify account status and authentication settings |
-| Approval required | Yes |
-| Remediation without approval | Blocked |
-| Remediation with approval | Simulated account recovery workflow |
-
-The result is then reflected in the operational metrics and audit log.
+| Mermaid | Architecture documentation |
 
 ## Project Structure
 
 ```text
 ai-native-it-operations/
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-├── app.py
-├── classifier.py
-├── remediation.py
-├── test_operations.py
-├── requirements.txt
-├── .gitignore
-└── README.md
+    .github/
+        workflows/
+            ci.yml
+    app.py
+    classifier.py
+    remediation.py
+    database.py
+    employee_portal.py
+    helpdesk.py
+    saas_automation.py
+    saas_dashboard.py
+    lifecycle.py
+    lifecycle_dashboard.py
+    sla_engine.py
+    test_operations.py
+    test_v2.py
+    requirements.txt
+    .gitignore
+    README.md
 ```
 
-| File | Responsibility |
-|---|---|
-| app.py | Dashboard and workflow orchestration |
-| classifier.py | Incident classification and recommendations |
-| remediation.py | Approval checks and simulated remediation |
-| test_operations.py | Automated functional tests |
-| ci.yml | Continuous integration workflow |
-| requirements.txt | Python dependencies |
+## Example End-to-End Workflow
+
+1. An employee submits an identity-related support request.
+2. The system categorizes the request and assigns a priority.
+3. A persistent ticket and SLA deadline are created.
+4. An IT engineer reviews and assigns the ticket.
+5. Remediation without approval is blocked.
+6. Approved simulated remediation is executed.
+7. Both attempts are recorded in the audit history.
+8. The engineer verifies the outcome and resolves the ticket.
 
 ## Testing and Validation
 
-I validated the core application logic locally using Pytest and configured GitHub Actions to automatically run tests whenever changes are pushed to the repository.
+The application has been validated locally using Pytest.
 
 | Metric | Observed Result |
 |---|---|
-| Automated unit tests | 9 |
-| Passing unit tests | 9/9 |
-| Unit test pass rate | 100% |
-| Supported incident categories | 5 |
-| Dashboard remediation attempts | 2 |
-| Approved simulated remediation | 1 |
-| Blocked unapproved remediation | 1 |
-| GitHub Actions pipeline | Successful |
+| Automated tests | 27 |
+| Passing tests | 27 |
+| Failed tests | 0 |
+| Local test pass rate | 100% |
+| Observed execution time | 1.33 seconds |
+| Incident categories | 6 |
+| Supported SaaS applications | 5 |
+| Department access policies | 4 |
 
-The tests cover incident classification, unknown incident handling, approval enforcement, and simulated remediation behavior.
+Automated tests cover:
 
-[View successful CI workflow](https://github.com/Bharath3636/ai-native-it-operations/actions/runs/47281021154)
+- Incident classification
+- Unknown incident handling
+- Ticket creation and assignment
+- Ticket resolution
+- Invalid status handling
+- Persistent audit logging
+- Unauthorized provisioning prevention
+- Approved provisioning
+- Duplicate provisioning prevention
+- Account deprovisioning
+- Department-based onboarding
+- Employee offboarding
+- SLA escalation
+- Duplicate escalation prevention
+
+Tests use isolated temporary databases to avoid modifying
+local demonstration records.
+
+GitHub Actions is configured to execute the complete
+automated test suite on pushes and pull requests.
+
+## Version Evolution
+
+| Capability | Version 1.0 | Version 2.0 |
+|---|---|---|
+| Incident classification | Included | Expanded |
+| Controlled remediation | Included | Ticket-integrated |
+| Employee self-service | No | Included |
+| Persistent database | No | SQLite |
+| ITSM ticket management | No | Included |
+| SLA monitoring | No | Included |
+| SaaS administration | No | Included |
+| Employee lifecycle management | No | Included |
+| Audit logs | Session-based | Persistent |
+| Automated tests | 9 | 27 |
 
 ## Engineering Challenges
 
 ### Git Repository Compatibility
 
-During publishing, I encountered a hash algorithm mismatch between my local Git repository and the remote GitHub repository.
+The initial repository encountered a hash algorithm mismatch
+between the local Git repository and the remote repository.
 
-The local repository used SHA-1, while the remote repository advertised SHA-256.
+The local repository was reinitialized using a compatible
+hash format after investigating the issue.
 
-I investigated the issue using Git protocol tracing, backed up the original repository metadata, and reinitialized the local repository using the compatible hash format.
+### CI Workflow Compatibility
 
-### GitHub Actions Checkout Failure
+The initial GitHub Actions checkout failed.
 
-The initial CI workflow failed during repository checkout.
+Updating the checkout action resolved the compatibility
+issue in the original implementation.
 
-I investigated the workflow logs, updated the checkout action, and successfully ran the corrected pipeline.
+### Persistent State Management
 
-These issues provided a useful reminder that building an application is only part of the engineering process. Source control compatibility, dependency management, and reliable delivery workflows also matter.
+Version 2.0 replaces session-based audit storage with SQLite,
+allowing operational records to persist across restarts.
+
+### Controlled Workflow Execution
+
+Provisioning, deprovisioning, and remediation workflows
+incorporate explicit approval and duplicate action prevention
+to demonstrate more consistent operational behavior.
 
 ## Getting Started
 
-### 1. Clone the Repository
+### Clone the Repository
 
 ```bash
 git clone https://github.com/Bharath3636/ai-native-it-operations.git
 cd ai-native-it-operations
 ```
 
-### 2. Create a Virtual Environment
+### Create a Virtual Environment
 
 ```bash
 python -m venv venv
 ```
 
-Activate the environment on Windows:
+Activate on Windows:
 
 ```cmd
 venv\Scripts\activate
 ```
 
-### 3. Install Dependencies
+Activate on Linux or macOS:
+
+```bash
+source venv/bin/activate
+```
+
+### Install Dependencies
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-### 4. Launch the Application
+### Launch the Application
 
 ```bash
 python -m streamlit run app.py
 ```
 
-Open the application in your browser:
+Open:
 
 http://localhost:8501
 
-### 5. Run Automated Tests
+### Run Automated Tests
 
 ```bash
 python -m pytest -v
 ```
 
+### Run SLA Escalation Manually
+
+```bash
+python sla_engine.py
+```
+
 ## Design Decisions and Limitations
 
-I intentionally kept the initial implementation lightweight so that I could focus on the core operational workflow.
+This application is a portfolio proof of concept,
+not a production ITSM platform.
 
-- Incident classification currently uses keyword-based rules rather than an AI model.
-- Priorities are predefined and do not dynamically assess business impact.
-- Remediation actions are simulated.
-- Audit logs are stored in session memory.
-- The approval mechanism does not implement production-grade authorization.
-- No real enterprise accounts, devices, or infrastructure are modified.
+- Classification uses deterministic rules, not an LLM.
+- SaaS account changes and remediation are simulated.
+- Approval controls are not tied to authenticated identities.
+- Employee and administrator interfaces are not access-restricted.
+- SLA escalation runs on helpdesk refresh or manual execution.
+- Department policies and SLA targets are fictional examples.
+- Hardware checklist items require manual execution.
+- Multi-application lifecycle workflows are not atomic transactions.
+- Audit records are persistent but not tamper-resistant.
+- No real enterprise accounts or infrastructure are modified.
 
-The current implementation establishes a foundation for future AI-assisted IT workflows without introducing unnecessary infrastructure complexity.
+Only fictional employee information should be used
+in the demonstration environment.
 
-## What I Would Build Next
+## Future Improvements
 
-My next priorities would be:
-
-- Introduce LLM-assisted incident classification and recommendations.
-- Integrate Okta and Microsoft Graph APIs.
-- Implement persistent audit logging.
-- Add role-based approval and authentication controls.
-- Connect the application to enterprise ITSM platforms.
-- Introduce proactive incident detection.
-- Provision infrastructure using Terraform.
-
-The long-term goal is to move from reactive IT support toward proactive, secure, and measurable IT engineering.
+- LLM-assisted classification and knowledge recommendations
+- Authenticated role-based access controls
+- Okta and Google Workspace API integrations
+- Enterprise ITSM platform integrations
+- Background SLA monitoring
+- Persistent hardware inventory management
+- Centralized monitoring and observability
+- Infrastructure deployment using Terraform
 
 ## Author
 
 **Bharath Reddy Musirika**
 
-Enterprise IT | Identity and Access Management | Infrastructure Automation | Cloud Engineering
+Enterprise IT | IT Operations | Identity and Access Management |
+Infrastructure Automation | Cloud Engineering
 
 [GitHub Profile](https://github.com/Bharath3636)

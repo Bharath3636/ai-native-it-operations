@@ -1,7 +1,16 @@
 import streamlit as st
-from classifier import classify_incident
-from remediation import execute_remediation
-from datetime import datetime
+
+from database import (
+    initialize_database,
+    get_tickets,
+    get_audit_logs
+)
+
+from employee_portal import render_employee_portal
+from helpdesk import render_helpdesk
+from saas_dashboard import render_saas_dashboard
+from lifecycle_dashboard import render_lifecycle_dashboard
+
 
 st.set_page_config(
     page_title="Intelligent IT Operations",
@@ -9,99 +18,163 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("Intelligent IT Operations")
-st.caption("Incident Triage | Automation | Security Guardrails")
+initialize_database()
 
-if "audit_logs" not in st.session_state:
-    st.session_state.audit_logs = []
+st.sidebar.title("Intelligent IT Operations")
+st.sidebar.caption("Version 2.0 | IT Service Delivery")
 
-st.sidebar.title("System Overview")
-st.sidebar.success("Classification Engine: Online")
-st.sidebar.success("Remediation Engine: Online")
-st.sidebar.info("Environment: Simulation")
+st.sidebar.divider()
 
-st.header("Employee Incident Submission")
-
-ticket = st.text_area(
-    "Describe the IT issue:",
-    placeholder="Example: My Okta account is locked."
+page = st.sidebar.radio(
+    "Navigation",
+    [
+         "Operations Overview",
+   	 "Employee Portal",
+   	 "IT Helpdesk",
+   	 "SaaS Administration",
+   	 "Employee Lifecycle",
+  	  "Audit Logs"
+    ]
 )
 
-if st.button("Analyze Incident"):
-    if ticket.strip():
-        st.session_state.result = classify_incident(ticket)
-        st.session_state.ticket = ticket
-    else:
-        st.warning("Please enter an incident.")
+st.sidebar.divider()
 
-if "result" in st.session_state:
+st.sidebar.success("Classification Engine: Online")
+st.sidebar.success("SQLite Database: Online")
+st.sidebar.success("Ticket Management: Online")
+st.sidebar.info("Environment: Simulation")
 
-    result = st.session_state.result
 
-    st.header("Incident Analysis")
+if page == "Operations Overview":
 
-    col1, col2 = st.columns(2)
+    st.title("Intelligent IT Operations")
 
-    col1.metric("Category", result["category"])
-    col2.metric("Priority", result["priority"])
-
-    st.info(result["action"])
-
-    st.header("Security & Remediation")
-
-    approved = st.checkbox(
-        "I approve the simulated remediation"
+    st.caption(
+        "IT Service Delivery | Workflow Automation | "
+        "Operational Intelligence"
     )
 
-    if st.button("Execute Remediation"):
+    tickets = get_tickets()
+    logs = get_audit_logs()
 
-        response = execute_remediation(
-            result["category"],
-            approved
+    active = [
+        t for t in tickets
+        if t["status"] != "Resolved"
+    ]
+
+    resolved = [
+        t for t in tickets
+        if t["status"] == "Resolved"
+    ]
+
+    escalated = [
+        t for t in tickets
+        if t["status"] == "Escalated"
+    ]
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric("Total Requests", len(tickets))
+    col2.metric("Active Requests", len(active))
+    col3.metric("Resolved Requests", len(resolved))
+    col4.metric("Escalated Requests", len(escalated))
+
+    st.divider()
+
+    st.subheader("Ticket Distribution")
+
+    if tickets:
+
+        categories = {}
+
+        for ticket in tickets:
+
+            category = ticket["category"]
+
+            categories[category] = (
+                categories.get(category, 0) + 1
+            )
+
+        st.bar_chart(categories)
+
+    else:
+
+        st.info(
+            "Submit employee requests to populate "
+            "the operations dashboard."
         )
 
-        if response["status"] == "Simulated Success":
-            st.success(response["message"])
-        else:
-            st.warning(response["message"])
+    st.subheader("Recent Requests")
 
-        st.session_state.audit_logs.append({
-            "Time": datetime.now().strftime(
-                "%Y-%m-%d %H:%M:%S"
-            ),
-            "Category": result["category"],
-            "Approved": approved,
-            "Status": response["status"]
-        })
+    if tickets:
+
+        st.dataframe(
+            tickets[:10],
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+
+        st.info("No requests recorded.")
+
+    st.subheader("Platform Capabilities")
+
+    st.markdown("""
+    - Employee self-service request intake
+    - Automated incident classification
+    - Priority assignment
+    - Persistent ticket management
+    - SLA deadline tracking
+    - Operational reporting
+    - Persistent audit logging
+    """)
+
+
+elif page == "Employee Portal":
+
+    render_employee_portal()
+
+
+elif page == "IT Helpdesk":
+
+    render_helpdesk()
+
+elif page == "SaaS Administration":
+
+    render_saas_dashboard()
+
+elif page == "Employee Lifecycle":
+
+    render_lifecycle_dashboard()
+
+
+elif page == "Audit Logs":
+
+    st.title("Operational Audit Logs")
+
+    logs = get_audit_logs()
+
+    st.metric("Recorded Events", len(logs))
+
+    if logs:
+
+        st.dataframe(
+            logs,
+            use_container_width=True,
+            hide_index=True
+        )
+
+    else:
+
+        st.info("No audit events recorded.")
+
 
 st.divider()
 
-st.header("Operational Metrics")
-
-logs = st.session_state.audit_logs
-
-col1, col2, col3 = st.columns(3)
-
-col1.metric("Remediation Attempts", len(logs))
-
-col2.metric(
-    "Successful",
-    sum(log["Status"] == "Simulated Success" for log in logs)
-)
-
-col3.metric(
-    "Blocked",
-    sum(log["Status"] == "Blocked" for log in logs)
-)
-
-st.header("Audit Logs")
-
-if logs:
-    st.dataframe(logs, use_container_width=True)
-else:
-    st.info("No remediation activity recorded yet.")
-
 st.caption(
-    "Portfolio proof of concept | Rule-based triage | "
-    "Simulated remediation | Human approval controls"
+    "Intelligent IT Operations v2.0 Development | "
+    "Portfolio Proof of Concept | "
+    "Rule-Based Classification | "
+    "Simulated Enterprise Environment"
 )
